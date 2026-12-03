@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BugTrack - Defect Management</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat {
+            flex: 1;
+            min-width: 140px;
+            background: #eaf1ff;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        input, textarea, select, button {
+            width: 100%;
+            padding: 10px;
+            margin: 7px 0;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #2157a5;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #2157a5;
+            color: white;
+        }
+
+        .message {
+            background: #e4f5e8;
+            padding: 12px;
+            color: #17632b;
+            margin-bottom: 15px;
+        }
+
+        .danger {
+            background: #b82b2b;
+        }
+
+        .small-form {
+            min-width: 120px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>BugTrack - Defect Management System</h1>
+
+    {% if message %}
+        <div class="message">{{ message }}</div>
+    {% endif %}
+
+    <!-- Dashboard -->
+    <div class="card stats">
+
+        <div class="stat">
+            <h3>Total Bugs</h3>
+            <p>{{ total }}</p>
+        </div>
+
+        <div class="stat">
+            <h3>Open Bugs</h3>
+            <p>{{ open_count }}</p>
+        </div>
+
+        <div class="stat">
+            <h3>Closed Bugs</h3>
+            <p>{{ closed_count }}</p>
+        </div>
+
+        <div class="stat">
+            <h3>Duplicate Bugs</h3>
+            <p>{{ duplicate_count }}</p>
+        </div>
+
+    </div>
+
+    <!-- Bug Report Form -->
+    <div class="card">
+
+        <h2>Report New Bug</h2>
+
+        <form method="POST">
+
+            <input type="text"
+                   name="title"
+                   placeholder="Bug Title"
+                   required>
+
+            <textarea name="description"
+                      placeholder="Bug Description"
+                      required></textarea>
+
+            <textarea name="steps"
+                      placeholder="Steps to Reproduce"
+                      required></textarea>
+
+            <textarea name="expected"
+                      placeholder="Expected Result"
+                      required></textarea>
+
+            <textarea name="actual"
+                      placeholder="Actual Result"
+                      required></textarea>
+
+            <label>Severity</label>
+
+            <select name="severity" required>
+                <option value="">Select Severity</option>
+                {% for item in severities %}
+                <option value="{{ item }}">{{ item }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Priority</label>
+
+            <select name="priority" required>
+                <option value="">Select Priority</option>
+                {% for item in priorities %}
+                <option value="{{ item }}">{{ item }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Submit Bug Report</button>
+
+        </form>
+
+    </div>
+
+    <!-- Defect Tracking Table -->
+    <div class="card">
+
+        <h2>Defect Tracking</h2>
+
+        <table>
+            <tr>
+                <th>Bug ID</th>
+                <th>Title</th>
+                <th>Severity</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Duplicate Of</th>
+                <th>Reopened Count</th>
+                <th>Update Status</th>
+                <th>Delete</th>
+            </tr>
+
+            {% for bug in bugs %}
+            <tr>
+
+                <td>BUG-{{ bug.id }}</td>
+
+                <td>
+                    <strong>{{ bug.title }}</strong><br>
+                    <small>{{ bug.description }}</small>
+                </td>
+
+                <td>{{ bug.severity }}</td>
+
+                <td>{{ bug.priority }}</td>
+
+                <td>{{ bug.status }}</td>
+
+                <td>
+                    {% if bug.duplicate_of %}
+                        BUG-{{ bug.duplicate_of }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+
+                <td>{{ bug.reopen_count }}</td>
+
+                <td>
+                    <form class="small-form"
+                          method="POST"
+                          action="/update/{{ bug.id }}">
+
+                        <select name="status">
+                            {% for status in statuses %}
+                            <option value="{{ status }}"
+                                {% if status == bug.status %}
+                                    selected
+                                {% endif %}>
+                                {{ status }}
+                            </option>
+                            {% endfor %}
+                        </select>
+
+                        <button type="submit">Update</button>
+
+                    </form>
+                </td>
+
+                <td>
+                    <form method="POST"
+                          action="/delete/{{ bug.id }}">
+
+                        <button class="danger"
+                                type="submit">
+                            Delete
+                        </button>
+
+                    </form>
+                </td>
+
+            </tr>
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>
